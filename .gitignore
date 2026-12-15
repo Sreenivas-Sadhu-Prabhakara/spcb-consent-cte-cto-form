@@ -1,0 +1,19 @@
+# the built binary
+/spcb-consent-cte-cto-form
+/spcb-consent-cte-cto-form.exe
+
+# the register — these are the owner's business permits, never commit them
+*-data.json
+*-data.json.tmp-*
+consent-register.csv
+manifest-log.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# scratch — never committed
+.tmp/

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>SPCB Consent, Form V &amp; Hazardous-Waste Returns Tracker · Open MSME</title>
+<meta name="description" content="A free, offline, single-binary compliance register for Indian MSME factories: CTE/CTO consents with their validity and conditions, the Form V Environmental Statement and Form 4 hazardous-waste annual return calendar, and an append-only, hash-chained Form 10 manifest register with quantities in exact integers.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SPCB Consent &amp; Returns <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India</p>
+    <h1>Consents, the Environmental Statement, and every manifest that left the gate</h1>
+    <p class="lede">A lapsed consent is what a closure notice is written about, and a hazardous-waste manifest is an environmental chain-of-custody record that a Board reconciles against the treatment facility's own weighbridge. This keeps both in one place, on the factory's own machine: consents with their validity and conditions, the Form V and Form 4 calendar, and an append-only manifest register whose figures are replayed rather than stored.</p>
+    <div class="who">
+      <span class="pill">Red and Orange category MSME factories under SPCB oversight</span>
+      <span class="pill reg">Water Act 1974 · Air Act 1981 · E(P) Rules 1986 r. 14 · HOWM Rules 2016</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>The manifest register is append-only.</strong> A movement is never edited and never deleted. There is no <code>PUT</code> and no <code>DELETE</code> on an entry at any path, and no update or delete function anywhere in the domain package — the shape of the program is the guarantee, not a rule somebody has to remember.</p>
+
+    <p>A mistake is corrected by a <em>new line that supersedes the original</em>, with a reason. The original stays in the file, in the interface and in every export, struck through and marked with the line that replaced it. Withdrawing a line entirely — booked twice, entered against the wrong lorry — is a <em>void</em>, which is also a new line and also keeps the original. Back-dating is not possible: the register stamps the moment a line was written itself and refuses an entry that arrives with one already set. The day the lorry left and the day the line was written are separate fields, both kept, and the register shows which lines were written up late.</p>
+
+    <p><strong>Every quantity is replayed, never accumulated.</strong> There is no running total stored anywhere in the data file. The annual return, the per-stream figures, what is outstanding against each facility — all of it is recomputed from the entries each time it is asked for. That is what makes a correction entered in March change the <em>June</em> figure it corrects rather than the March one, and what makes it impossible for a return to say something the entries do not.</p>
+
+    <p><strong>Quantities are exact integers with their unit inside them.</strong> A quantity is a whole number of thousandths of its own unit — grams, or millilitres — from the moment it is parsed to the moment it is printed, never a <code>float64</code>, not even briefly. The parser splits the typed string on the decimal point and works in integers, because in binary floating point 0.1 + 0.2 is not 0.3 and a financial year of consignments summed as floats drifts — into the annual return, under a signature. Kilograms and litres are never added together: every total is one figure per unit, and a figure without its unit is not an answer to how much waste went to the facility.</p>
+
+    <h2>A worked example</h2>
+
+    <p>A foundry sends 900 kg of spent pickling acid to an authorised facility in two lorries, one of which is turned away at the gate. Three weeks later somebody notices the first weighbridge slip was read with the trolley still on the scale.</p>
+
+<pre>#1  2025-06-14  dispatch   900.000 kg   M-101  Common TSDF, Dobaspet
+#2  2025-06-16  dispatch   350.500 kg   M-102  Common TSDF, Dobaspet
+#3  2025-06-17  returned   350.500 kg   answers #2
+                "facility refused it: drum labelling did not match the manifest"
+#4  2025-06-14  dispatch   870.250 kg   M-101  correction of entry #1
+                "weighbridge slip re-read: 870.250 kg, not 900.000"
+
+The register, newest first
+  #4  correction of entry 1      870.250 kg
+  #3  stands                     350.500 kg   rejected and returned
+  #2  stands                     350.500 kg
+  #1  superseded by entry 4      900.000 kg   (struck through)
+
+Consignments, replayed
+  #4  870.250 kg out, 0 acknowledged, 0 returned
+      dispatched, nothing acknowledged yet — 870.250 kg outstanding.
+      NOTHING ACKNOWLEDGED IS NOT NOTHING OWED.
+  #2  350.500 kg out, 0 acknowledged, 350.500 kg returned
+      rejected and returned in full — this waste is back on the premises
+      and has NOT been treated
+
+Form 4 worksheet, financial year 2025-26
+  dispatched                      1220.750 kg
+  rejected and returned            350.500 kg   <- did not reach treatment
+  Replayed 3 standing line(s): 1 correction, 1 superseded, 0 void.
+  Chain: all 4 lines re-hash to the values stored with them.</pre>
+
+    <p>A running total would have put the correction into the month it was typed, or left June at 900 kg, or both. A replay cannot: there is one set of entries and the return is a view of it. And the rejected consignment is never quietly folded into "dispatched to a facility" — it came back, and the sheet says so.</p>
+
+    <h2>Who it's for</h2>
+    <p>Red and Orange category MSME factories in <strong>India</strong> under State Pollution Control Board oversight: engineering works, foundries, electroplating shops, small treatment units — the ones without a compliance officer, where whoever signs the manifest is also whoever files the return.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>The consents</h3>
+    <p>A consent is granted under section 25 of the <strong>Water (Prevention and Control of Pollution) Act, 1974</strong>, section 21 of the <strong>Air (Prevention and Control of Pollution) Act, 1981</strong>, or both; a hazardous-waste authorisation under the <strong>Hazardous and Other Wastes (Management and Transboundary Movement) Rules, 2016</strong>. The tool records which apply to each order, as printed on it. It interprets no section.</p>
+    <p>Every date is read off the paper and typed in. The tool makes no outbound call of any kind and <strong>cannot confirm that a consent number is real or current</strong>. What it does is arithmetic on the dates that were typed, and it reports a lapsed consent as <em>lapsed, with the days that have gone by</em> — never as "0 days left", which is how a lapsed consent gets ignored. <strong>A renewal applied for and not granted cannot improve that standing.</strong> Some States provide for a consent to continue while a timely application is pending; whether that applies to a particular unit is a question for the Board and for the operator's own order, and this tool does not assert it either way.</p>
+
+    <h3>The Environmental Statement</h3>
+    <p><strong>Rule 14 of the Environment (Protection) Rules, 1986</strong>: every person carrying on an industry, operation or process requiring consent under section 25 of the Water Act or section 21 of the Air Act or both, or an authorisation under the hazardous-waste rules, <em>"shall submit an environmental statement for the financial year ending the 31st March in Form V to the concerned State Pollution Control Board on or before the thirtieth day of September every year"</em> — the words substituted by G.S.R. 386(E) dated 22 April 1993.</p>
+    <p>With no consent recorded, the tool says it <em>cannot tell</em> whether rule 14 applies to the unit, rather than either demanding or excusing a return.</p>
+
+    <h3>The hazardous-waste annual return</h3>
+    <p><strong>Rule 20(2)</strong> of the 2016 Rules requires the annual return in Form 4. For a waste generator the <em>deadline</em> is in <strong>rule 6(5)</strong>: the return goes to the State Pollution Control Board <em>"on or before the 30th day of June following the financial year to which that return relates"</em> — and Form 4's own header says the same.</p>
+
+    <h3>The manifest</h3>
+    <p><strong>Rule 19(1)</strong>: <em>"The sender of the waste shall prepare seven copies of the manifest in Form 10 comprising of colour code indicated below and all seven copies shall be signed by the sender."</em> The seven coloured copies and their routing are a table <em>inside rule 19</em>, not part of Form 10 — the tool reproduces them labelled as the rule's, because printing them as part of the form would misattribute them.</p>
+
+    <h3>The categories</h3>
+    <p>Red, Orange, Green and White are the Boards' own names and the tool uses them as they are. <strong>No criterion for any category ships with this tool.</strong> What puts a particular foundry or electroplating shop in the Red rather than the Orange category is in the categorisation directions in force and in the operator's own consent order, and this build has no sourced copy of either. An invented criterion, read off a screen by somebody deciding whether they need a consent at all, would be the most harmful thing in this tool — so there is not one. <strong>The tool never works out which category a unit falls in.</strong> It records the category printed on the consent.</p>
+
+    <h2>Unconfirmed figures are structurally blocking</h2>
+
+    <div class="note">
+      <p>A filing date, a consent validity period and a category criterion are not facts about software. They are facts about the operator's own consent order and about the rules as they stand on the day the return is filed — and the rules move. A figure hard-coded into a release is a figure that was right once.</p>
+      <p>So every statutory figure ships with a source note and ships <strong>unconfirmed</strong>, and unconfirmed is blocking, not advisory: every return, worksheet and alert derived from an unconfirmed figure is stamped <strong>DRAFT</strong> on its face, names the parameter it is waiting on, and says why. Confirming is a deliberate act — the operator records who checked it and against what.</p>
+      <p>Where this build had no source, the figure ships <strong>empty</strong> and the tool says it does not know. There is no fee, no penalty, no default validity period and no category criterion anywhere in the repository. The renewal lead time — how far ahead of expiry an application has to go in — is empty for exactly that reason: until the operator reads it off their own order, the tool will not tell them when to apply.</p>
+    </div>
+
+    <p>Every alert and compliance line names three things: the deadline itself, the parameter it came from and what that parameter is set to, and whether that parameter has been confirmed. A due date that falls on a weekend is <strong>named and not moved</strong> — whether a Board accepts a filing on the next working day is its own practice, which this tool has no source for.</p>
+
+    <h2>“No manifest recorded” is not “no waste generated”</h2>
+
+    <p>On an annual return these are completely different statements, and the second one is a declaration to a regulator.</p>
+
+    <ul>
+      <li><strong>“No manifest has been recorded in this register”</strong> is a fact about the file. It is consistent with a unit that generated nothing, and equally consistent with a unit that generated eleven tonnes and wrote none of it down.</li>
+      <li><strong>“No hazardous waste was generated”</strong> is a statement about the unit, made by a person, under their signature.</li>
+    </ul>
+
+    <p>The tool will never turn the first into the second. A period with no manifests prints the first sentence, in those words, and the worksheet is <em>not</em> a nil return. The second appears only where somebody has recorded the declaration, naming themselves and the day — and it is refused outright for a period whose manifests contradict it. A file carrying both is reported as a contradiction on the face of the return, loudly, rather than the tool quietly picking one.</p>
+
+    <p>The same distinction holds for a consent whose conditions nobody has captured. That is <strong>“conditions not recorded”</strong>, which is not the same as the order carrying no conditions — and almost no consent order carries none.</p>
+
+    <h2>The three forms: sourced field lists, this tool's layout</h2>
+
+    <div class="note">
+      <p><strong>What the tool prints is a worksheet, not a filing and not a facsimile.</strong> The items and their numbering follow the field list of the prescribed form as published; the page layout is this tool's own working layout. <strong>Check it against the form your own State Pollution Control Board currently issues — a Board may ask for more on its own copy and the Rules are amended — and transcribe the figures onto that form before you file.</strong> The interface, the README and every CSV export carry that notice in those words.</p>
+    </div>
+
+    <p>The field lists were read off published government copies:</p>
+
+    <ul>
+      <li><strong>Form V</strong> <code>(See rule 14)</code> — Parts A to I, read from the Delhi Pollution Control Committee's compilation of the Environment (Protection) Rules as amended, cross-checked against the Government of Puducherry's copy of the form and the rule text published by MoEF&amp;CC and FAOLEX. Part A carries items (i) to (v) and <em>has no heading of its own</em> in the published form, so the tool does not print one. Parts F, G, H and I are published as prose instructions with no sub-items, so the tool renders them as prose rather than inventing a field list. <em>The compilation read from is current to 2009 and was not swept for later amendments.</em></li>
+      <li><strong>Form 4</strong> <code>[See rules 6(5), 13(8), 16(6) and 20 (2)]</code> — read from the 2016 gazette notification, cross-checked against the Government of Puducherry's forms copy. Numbering restarts at 1 inside each Part. <strong>G.S.R. 798(E) of 12 November 2021</strong> inserted item 4a and changed Part A's heading to "hazardous waste generators or importers"; both are applied here from the amending notification, as no consolidated reprint was found. <em>The 2022 and 2024 amendments were not read.</em></li>
+      <li><strong>Form 10</strong> <code>[See rule 19 (1)]</code> — the sixteen numbered items, same two sources. There are <strong>seven</strong> copies, not six, and they live in rule 19 rather than in the form.</li>
+    </ul>
+
+    <p>All three layouts live in exactly one file, <code>internal/consent/forms.go</code>. Nothing else in the repository knows what is on any form, so if a form changes, that file is the change.</p>
+
+    <p>One mismatch is disclosed on the face of every manifest rather than papered over: <strong>item 11 of Form 10 asks for cubic metres or metric tonnes</strong>, and this register keeps kilograms or litres, because that is what a weighbridge slip and a drum gauge give. It will not convert — converting a weight to a volume needs a density nobody has recorded here.</p>
+
+    <h2>Tamper-evidence, and what it is not</h2>
+
+    <p>Each entry's SHA-256 covers the previous entry's hash and its own content, rendered as length-prefixed fields so no value can be made to look like a field boundary — a note reading <code>quantity=5:1.000</code> encodes as one 16-byte value and cannot be read as anything else.</p>
+
+    <p><strong>What this proves.</strong> The entries have not been altered, reordered, removed from the middle or inserted into the middle since the tool wrote them, because changing any byte of any entry changes its hash and every later entry commits to it. A test proves it by mutating a serialised entry and checking that verify names the line and says it was altered after it was written.</p>
+
+    <p><strong>What it does not prove.</strong> It is not a signature. Anyone holding the file can delete entries from the <em>end</em> and re-walk cleanly, or rewrite the whole file and compute a consistent chain. It says nothing about whether the quantity typed in was the quantity on the weighbridge, or whether a facility's authorisation was current. It detects an edit in the middle of a file by somebody who did not recompute the chain — a real and common case, and all it is for.</p>
+
+    <p><strong>Each entry carries the canonical form it was hashed under</strong> — <code>omsme-spcb-manifest-entry/1</code> — rather than the tool holding one version globally. Adding a field in a later release means a new tag, entries written under the old tag keep hashing under the old rendering, and registers already in the field stay verifiable instead of all turning red on upgrade. An entry written under a version this build does not know reports <em>“cannot be verified by this build”</em>, never “broken”: a register from a later release is unreadable by this one, not forged.</p>
+
+    <p><strong>The consent register is deliberately not covered by this.</strong> A consent row is the operator's transcription of a certificate in their own drawer; a mistyped number has to be correctable, so it has an ordinary edit path, and nothing anywhere claims otherwise. The manifest register is the one with the guarantee.</p>
+
+    <h2>How to run it</h2>
+
+    <p>Go 1.25 or later, no dependencies outside the standard library.</p>
+
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/spcb-consent-cte-cto-form.git
+cd spcb-consent-cte-cto-form
+go build -o spcb-consent-cte-cto-form .
+./spcb-consent-cte-cto-form
+
+  open      http://127.0.0.1:20605
+  data file ./spcb-consent-cte-cto-form-data.json
+  offline   nothing is sent anywhere; stop with Ctrl-C</pre>
+
+    <p><code>-addr</code> sets the address (loopback by default) and <code>-data</code> the data file — point it at a folder that is already backed up, or at a pen drive that goes home at night. The file is written atomically and created mode <code>0600</code>. It holds the unit's consent numbers, every waste movement and the names of the people who signed for them; it is readable by whoever can read that file on that machine, and nobody else.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not make anyone <strong>compliant, certified or eligible</strong>, and it files nothing.</li>
+      <li>It makes <strong>no outbound network call of any kind</strong> and cannot confirm any number against any Board.</li>
+      <li>It <strong>stores no documents</strong> — the vault holds references to where papers are kept.</li>
+      <li>It <strong>knows what moved, not what arose</strong>: a unit that generated waste and has not dispatched it shows less here than it generated, and the Form 4 worksheet says so on the line.</li>
+      <li>It keeps <strong>no water, air, raw-material or solid-waste readings</strong>: Parts B, C and E of Form V are shown as not held rather than left off the sheet, and Parts B and C of Form 4 as somebody else's to answer.</li>
+      <li>It sets <strong>no deadline for a facility's signed copy</strong> coming back — it has no sourced figure for one, so an outstanding consignment is a fact, not a countdown.</li>
+    </ul>
+
+    <h2>A different regime</h2>
+    <p>Bio-medical waste is governed by the <strong>Bio-Medical Waste Management Rules, 2016</strong>, with its own colour-coded categories, its own Form IV annual report and its own prescribed authority. That is a different regime and a different tool: <a href="https://sreenivas-sadhu-prabhakara.github.io/bio-medical-waste-manifest-tracker/">bio-medical waste manifest tracker</a>. This one covers SPCB consents, the Environmental Statement under rule 14, and hazardous waste under the Hazardous and Other Wastes (Management and Transboundary Movement) Rules, 2016.</p>
+
+    <h2>Source</h2>
+    <p><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/spcb-consent-cte-cto-form">github.com/Sreenivas-Sadhu-Prabhakara/spcb-consent-cte-cto-form</a> — MIT licensed, part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>.</p>
+
+  </div>
+</main>
+
+<footer class="foot wrap">
+  <p>Open MSME — open-source software for micro and small businesses in India and the Philippines.</p>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

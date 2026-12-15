@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>SPCB Consent, Form V &amp; Hazardous-Waste Returns Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> SPCB Consent &amp; Returns <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Manufacturing · India</p>
+    <h1>Consents, the Environmental Statement, and every manifest that left the gate</h1>
+    <p class="lede">The compliance register a Red or Orange category factory keeps around its State Pollution Control Board consents: the Consent to Establish and Consent to Operate it holds and when they lapse, the Environmental Statement in Form V and the hazardous-waste annual return in Form 4 that fall due each year, and the Form 10 manifest of every consignment of hazardous waste that goes to an authorised facility.</p>
+    <div class="who">
+      <span class="pill">Engineering, foundry and treatment units under SPCB oversight</span>
+      <span class="pill reg">Water Act 1974 · Air Act 1981 · E(P) Rules 1986 rule 14 · HOWM Rules 2016</span>
+      <span class="pill">Append-only manifests · runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="appendline">
+    <p><strong>Two things are deliberate.</strong> The manifest register is <strong>append-only and hash-chained</strong>: no entry is ever edited or deleted, a mistake is corrected by a new entry that supersedes the original, and every quantity you see is replayed from the entries rather than stored. And <strong>every statutory date is yours to confirm</strong> — until you do, anything derived from it is stamped DRAFT. This tool invents no category criterion, no fee, no validity period and no penalty.</p>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="cockpit" aria-pressed="true">Cockpit</button>
+    <button type="button" data-tab="consents" aria-pressed="false">Consents</button>
+    <button type="button" data-tab="manifest" aria-pressed="false">Record a movement</button>
+    <button type="button" data-tab="register" aria-pressed="false">Manifest register</button>
+    <button type="button" data-tab="returns" aria-pressed="false">Returns &amp; worksheets</button>
+    <button type="button" data-tab="vault" aria-pressed="false">Document vault</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Unit &amp; parameters</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── cockpit ───────── -->
+  <section class="card panel" id="panel-cockpit">
+    <h2>Where this unit stands today</h2>
+    <p class="hint" id="cockpit-headline"></p>
+    <div class="draftbox" id="cockpit-draft" hidden>
+      <p><strong>DRAFT — parameters not confirmed.</strong> These figures came with the build and nobody has checked them against the current rules or against your own consent order. Everything derived from them is a draft until you confirm each one under <em>Unit &amp; parameters</em>.</p>
+      <ul id="cockpit-blocking"></ul>
+    </div>
+    <div class="counts" id="cockpit-counts"></div>
+    <div class="chainline" id="cockpit-chain"></div>
+    <div class="tablewrap">
+      <table id="alerts-table">
+        <caption>Every line names its deadline, the parameter the deadline came from, and whether that parameter has been confirmed.</caption>
+        <thead><tr><th>Standing</th><th>What</th><th>Deadline</th><th>Where the date came from</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint"><a id="calendar-csv" href="api/calendar.csv" download>Download the calendar as CSV</a></p>
+  </section>
+
+  <!-- ───────── consents ───────── -->
+  <section class="card panel" id="panel-consents">
+    <h2>Consents, authorisations and certificates</h2>
+    <p class="hint">Every date here is read off the paper and typed in. This tool makes no outbound call of any kind and cannot confirm that a consent number is real or current. A consent row <em>can</em> be corrected — it is your transcription of a certificate in your own drawer — and nothing claims it is tamper-evident. The manifest register is the one with that guarantee.</p>
+
+    <form id="consent-form" autocomplete="off">
+      <input type="hidden" id="c-id" value="">
+      <div class="row2">
+        <div class="field">
+          <label for="c-kind">What this is</label>
+          <select id="c-kind" required></select>
+        </div>
+        <div class="field">
+          <label for="c-number">Number, as printed</label>
+          <div class="inp"><input type="text" id="c-number" placeholder="PCB/CTO/2024/8841"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-authority">Issuing Board</label>
+          <div class="inp"><input type="text" id="c-authority" placeholder="Karnataka State Pollution Control Board"></div>
+        </div>
+        <div class="field">
+          <label for="c-unit">Unit or premises it covers</label>
+          <div class="inp"><input type="text" id="c-unit" placeholder="Unit 2, Peenya"></div>
+        </div>
+      </div>
+      <fieldset class="acts">
+        <legend>Granted under <span class="hint">as printed on the order</span></legend>
+        <div id="c-acts"></div>
+      </fieldset>
+      <div class="row2">
+        <div class="field">
+          <label for="c-category">Category, as printed on the order</label>
+          <select id="c-category"></select>
+          <p class="hint">Read off the order. This tool never works out which category a unit falls in, and ships no criterion for any of them.</p>
+        </div>
+        <div class="field">
+          <label for="c-capacity">Capacity the consent is granted for <span class="hint">in the order's own words and units</span></label>
+          <div class="inp"><input type="text" id="c-capacity" placeholder="600 MT per annum"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="c-granted">Granted on</label>
+          <div class="inp"><input type="date" id="c-granted"></div>
+        </div>
+        <div class="field">
+          <label for="c-from">Valid from</label>
+          <div class="inp"><input type="date" id="c-from"></div>
+        </div>
+        <div class="field">
+          <label for="c-until">Valid until</label>
+          <div class="inp"><input type="date" id="c-until"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-validity-note">Where you read the validity off <span class="hint">clause, page, covering letter</span></label>
+          <div class="inp"><input type="text" id="c-validity-note" placeholder="clause 2 of the consent order"></div>
+        </div>
+        <div class="field">
+          <label for="c-document">Where the certificate is kept</label>
+          <div class="inp"><input type="text" id="c-document" placeholder="green folder, cabinet 3"></div>
+        </div>
+      </div>
+
+      <div class="conditions">
+        <label class="check"><input type="checkbox" id="c-conditions-recorded"> I have been through this order and captured its conditions below</label>
+        <p class="hint">Leaving this unticked records <strong>conditions not recorded</strong>, which is not the same as the order carrying no conditions — and this tool will never print the second when you meant the first.</p>
+        <div id="c-conditions"></div>
+        <button class="btn ghost" type="button" id="c-add-condition">Add a condition</button>
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <label for="c-renewal-outcome">Renewal application</label>
+          <select id="c-renewal-outcome">
+            <option value="">— none recorded —</option>
+            <option value="applied">Applied for, not granted</option>
+            <option value="granted">Granted — a fresh consent is its own row</option>
+            <option value="refused">Refused</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-renewal-date">Applied on</label>
+          <div class="inp"><input type="date" id="c-renewal-date"></div>
+        </div>
+        <div class="field">
+          <label for="c-renewal-ref">Application reference</label>
+          <div class="inp"><input type="text" id="c-renewal-ref" placeholder="XGN-2026-0098"></div>
+        </div>
+      </div>
+      <p class="hint">An application is not a consent. A renewal applied for and not granted leaves a lapsed consent lapsed here, whatever else may be true at your Board.</p>
+
+      <div class="field">
+        <label for="c-note">Note</label>
+        <div class="inp"><input type="text" id="c-note" placeholder="anything the next person needs to know"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit" id="c-submit">File this consent</button>
+        <button class="btn ghost" type="button" id="c-reset">Clear the form</button>
+      </div>
+    </form>
+
+    <div class="tablewrap">
+      <table id="consents-table">
+        <caption>Soonest expiry first. A consent with no recorded validity sorts last and is never hidden.</caption>
+        <thead><tr><th>What</th><th>Standing</th><th>Conditions</th><th>Renewal</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint"><a href="api/consents.csv" download>Download the consent register as CSV</a></p>
+
+    <div id="pack" hidden>
+      <h3>Renewal pack</h3>
+      <p class="notice" id="pack-notice"></p>
+      <p class="hint" id="pack-summary"></p>
+      <div class="tablewrap">
+        <table id="pack-table">
+          <thead><tr><th>Item</th><th>Where it is kept</th><th>Detail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint"><a id="pack-csv" href="api/pack.csv" download>Download this pack as CSV</a></p>
+    </div>
+  </section>
+
+  <!-- ───────── record a movement ───────── -->
+  <section class="card panel" id="panel-manifest">
+    <h2>Record a movement of hazardous waste</h2>
+    <p class="hint">A dispatch is a consignment, or part of one, leaving for an authorised facility. A consignment split across two lorries is two dispatch lines under one consignment reference. Nothing here can be edited afterwards: a mistake is corrected by a new line that supersedes this one.</p>
+
+    <form id="entry-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="e-kind">Movement</label>
+          <select id="e-kind" required>
+            <option value="dispatch">Dispatched to a facility</option>
+            <option value="received">Receipt acknowledged by the facility</option>
+            <option value="returned">Rejected and returned to the unit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="e-date">Day it happened <span class="hint">not the day you are typing</span></label>
+          <div class="inp"><input type="date" id="e-date" required></div>
+        </div>
+        <div class="field" id="e-dispatch-field" hidden>
+          <label for="e-dispatch">Which dispatch does this answer</label>
+          <select id="e-dispatch"></select>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <label for="e-quantity">Quantity</label>
+          <div class="inp"><input type="text" id="e-quantity" inputmode="decimal" placeholder="900.000" required></div>
+        </div>
+        <div class="field">
+          <label for="e-unit">Unit</label>
+          <select id="e-unit" required></select>
+          <p class="hint">Kilograms or litres, kept as exact integers. Item 11 of Form 10 asks for m³ or MT — this tool will not convert for you.</p>
+        </div>
+        <div class="field">
+          <label for="e-containers">Number of containers <span class="hint">Form 10 item 11</span></label>
+          <div class="inp"><input type="number" id="e-containers" min="0" step="1" placeholder="4"></div>
+        </div>
+      </div>
+
+      <div class="dispatchonly">
+        <div class="row2">
+          <div class="field">
+            <label for="e-waste">Waste description <span class="hint">in the words your authorisation uses</span></label>
+            <div class="inp"><input type="text" id="e-waste" placeholder="Spent pickling acid from the galvanising line"></div>
+          </div>
+          <div class="field">
+            <label for="e-schedule">Schedule entry on your authorisation</label>
+            <div class="inp"><input type="text" id="e-schedule" placeholder="as printed on your own authorisation"></div>
+            <p class="hint">This tool ships no waste-category list and will not guess a code.</p>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field">
+            <label for="e-consignment">Consignment reference <span class="hint">your own</span></label>
+            <div class="inp"><input type="text" id="e-consignment" placeholder="CONS-2026-07"></div>
+          </div>
+          <div class="field">
+            <label for="e-manifest">Manifest document number <span class="hint">Form 10 item 3</span></label>
+            <div class="inp"><input type="text" id="e-manifest" placeholder="M-101"></div>
+          </div>
+          <div class="field">
+            <label for="e-form">Physical form <span class="hint">Form 10 item 12</span></label>
+            <select id="e-form">
+              <option value="">— not recorded —</option>
+              <option value="Solid">Solid</option>
+              <option value="Semi-Solid">Semi-Solid</option>
+              <option value="Sludge">Sludge</option>
+              <option value="Oily">Oily</option>
+              <option value="Tarry">Tarry</option>
+              <option value="Slurry">Slurry</option>
+              <option value="Liquid">Liquid</option>
+            </select>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field">
+            <label for="e-facility">Facility the waste goes to</label>
+            <div class="inp"><input type="text" id="e-facility" list="facility-list" placeholder="Common TSDF, Dobaspet"></div>
+            <datalist id="facility-list"></datalist>
+          </div>
+          <div class="field">
+            <label for="e-facility-auth">Its authorisation number <span class="hint">as printed on its papers</span></label>
+            <div class="inp"><input type="text" id="e-facility-auth" placeholder="TSDF/2019/0042"></div>
+          </div>
+          <div class="field">
+            <label for="e-vehicle-type">Type of vehicle <span class="hint">Form 10 item 5</span></label>
+            <select id="e-vehicle-type">
+              <option value="">— not recorded —</option>
+              <option value="Truck">Truck</option>
+              <option value="Tanker">Tanker</option>
+              <option value="Special Vehicle">Special Vehicle</option>
+            </select>
+          </div>
+        </div>
+        <div class="row3">
+          <div class="field">
+            <label for="e-transporter">Transporter</label>
+            <div class="inp"><input type="text" id="e-transporter" placeholder="Sri Lakshmi Carriers"></div>
+          </div>
+          <div class="field">
+            <label for="e-transporter-auth">Transporter registration number</label>
+            <div class="inp"><input type="text" id="e-transporter-auth" placeholder="TR/2024/0199"></div>
+          </div>
+          <div class="field">
+            <label for="e-vehicle">Vehicle registration number</label>
+            <div class="inp"><input type="text" id="e-vehicle" placeholder="KA-05-AB-1234"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="e-handling">Special handling instructions <span class="hint">Form 10 item 13</span></label>
+            <div class="inp"><input type="text" id="e-handling" placeholder="corrosive — do not tip"></div>
+          </div>
+          <div class="field">
+            <label for="e-packaging">Packaging</label>
+            <div class="inp"><input type="text" id="e-packaging" placeholder="HDPE drums, 200 L"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="e-by">Recorded by</label>
+          <div class="inp"><input type="text" id="e-by" placeholder="A. Rao"></div>
+        </div>
+        <div class="field">
+          <label for="e-note">Note</label>
+          <div class="inp"><input type="text" id="e-note" placeholder="anything worth knowing about this movement"></div>
+        </div>
+      </div>
+
+      <div class="correction">
+        <label class="check"><input type="checkbox" id="e-correcting"> This line corrects or withdraws an earlier one</label>
+        <div id="e-correction-fields" hidden>
+          <div class="row3">
+            <div class="field">
+              <label for="e-supersedes">Line it supersedes</label>
+              <select id="e-supersedes"></select>
+            </div>
+            <div class="field">
+              <label for="e-void">What this does</label>
+              <select id="e-void">
+                <option value="correct">Corrects it — the figures above stand instead</option>
+                <option value="void">Withdraws it entirely — no figure in its place</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="e-reason">Why the record changed <span class="hint">required</span></label>
+              <div class="inp"><input type="text" id="e-reason" placeholder="weighbridge slip re-read"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Write this line</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register">
+    <h2>The manifest register</h2>
+    <p class="hint">Newest first. A superseded line stays in the file, struck through, with the line that replaced it — removing it would be exactly the silent edit this register exists to make impossible.</p>
+    <div class="chainline" id="register-chain"></div>
+
+    <h3>Consignments, replayed</h3>
+    <div class="tablewrap">
+      <table id="movements-table">
+        <thead><tr><th>Dispatch</th><th>Waste and facility</th><th>Out</th><th>Acknowledged</th><th>Returned</th><th>Standing</th><th>Form 10</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3>Every line</h3>
+    <div class="tablewrap">
+      <table id="ledger-table">
+        <thead><tr><th>#</th><th>Status</th><th>Movement on</th><th>Written</th><th>Kind</th><th>Waste</th><th>Quantity</th><th>Facility</th><th>Hash</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint"><a href="api/ledger.csv" download>Download the whole register as CSV</a> — including superseded lines and the hash each line was written under.</p>
+  </section>
+
+  <!-- ───────── returns ───────── -->
+  <section class="card panel" id="panel-returns">
+    <h2>Returns and worksheets</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="r-year">Financial year</label>
+        <select id="r-year"></select>
+      </div>
+      <div class="field">
+        <label for="r-form">Worksheet</label>
+        <select id="r-form">
+          <option value="form4">Form 4 — hazardous-waste annual return</option>
+          <option value="formV">Form V — Environmental Statement</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-show">&nbsp;</label>
+        <button class="btn primary" type="button" id="r-show">Show the worksheet</button>
+      </div>
+    </div>
+
+    <div class="returnhead" id="return-head"></div>
+
+    <h3>Record a filing</h3>
+    <form id="filing-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="f-form">Which return</label>
+          <select id="f-form">
+            <option value="form4">Form 4</option>
+            <option value="formV">Form V</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-date">Filed on</label>
+          <div class="inp"><input type="date" id="f-date" required></div>
+        </div>
+        <div class="field">
+          <label for="f-ref">Acknowledgement reference</label>
+          <div class="inp"><input type="text" id="f-ref" placeholder="ack/2026/5512"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-by">Filed by</label>
+          <div class="inp"><input type="text" id="f-by" placeholder="A. Rao"></div>
+        </div>
+        <div class="field">
+          <label for="f-note">Note</label>
+          <div class="inp"><input type="text" id="f-note"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Record it as filed</button></div>
+      <p class="hint">This records what you typed. It has no way to confirm that a Board received anything.</p>
+    </form>
+
+    <h3>Nil declaration</h3>
+    <div class="declbox" id="declaration-state"></div>
+    <form id="declaration-form" autocomplete="off">
+      <p class="hint"><strong>“No manifest recorded” is not “no waste generated”.</strong> The first is a fact about this file. The second is a statement about this unit, made by a person, to a regulator. The tool will never turn the first into the second — record the declaration here only if the unit genuinely generated no hazardous waste in the period, and it will be refused if the register holds manifests that contradict it.</p>
+      <div class="row3">
+        <div class="field">
+          <label for="d-by">Declared by <span class="hint">required</span></label>
+          <div class="inp"><input type="text" id="d-by" placeholder="A. Rao, occupier"></div>
+        </div>
+        <div class="field">
+          <label for="d-on">Declared on</label>
+          <div class="inp"><input type="date" id="d-on"></div>
+        </div>
+        <div class="field">
+          <label for="d-action">Action</label>
+          <select id="d-action">
+            <option value="declare">Declare that no hazardous waste was generated</option>
+            <option value="withdraw">Withdraw the declaration for this year</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="d-statement">The declaration, or the reason for withdrawing it</label>
+        <div class="inp"><input type="text" id="d-statement" placeholder="The galvanising line was not run in this period."></div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Record it</button></div>
+    </form>
+
+    <div id="sheet" hidden>
+      <h3 id="sheet-title"></h3>
+      <p class="notice" id="sheet-notice"></p>
+      <p class="hint" id="sheet-citation"></p>
+      <p class="hint" id="sheet-source"></p>
+      <p class="notice" id="sheet-unit" hidden></p>
+      <div class="draftbox" id="sheet-draft" hidden></div>
+      <p class="basis" id="sheet-basis"></p>
+      <div id="sheet-sections"></div>
+      <p class="hint"><a id="sheet-csv" href="api/sheet.csv" download>Download this worksheet as CSV</a></p>
+    </div>
+  </section>
+
+  <!-- ───────── vault ───────── -->
+  <section class="card panel" id="panel-vault">
+    <h2>Document vault</h2>
+    <p class="hint">This vault holds <strong>references, not papers</strong>. Nothing is ever uploaded to or stored by this tool: each row says what a document is and where it is kept, in your own words. The renewal pack on the Consents tab lists these back to you against the consent being renewed.</p>
+    <form id="document-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="v-name">What it is</label>
+          <div class="inp"><input type="text" id="v-name" placeholder="Water cess returns 2025-26" required></div>
+        </div>
+        <div class="field">
+          <label for="v-ref">Where it is kept</label>
+          <div class="inp"><input type="text" id="v-ref" placeholder="blue folder, cabinet 3" required></div>
+        </div>
+        <div class="field">
+          <label for="v-issued">Issued on</label>
+          <div class="inp"><input type="date" id="v-issued"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="v-note">Note</label>
+        <div class="inp"><input type="text" id="v-note"></div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Add it to the vault</button></div>
+    </form>
+    <div class="tablewrap">
+      <table id="documents-table">
+        <thead><tr><th>What it is</th><th>Where it is kept</th><th>Issued</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings">
+    <h2>Unit &amp; parameters</h2>
+
+    <h3>The parameters</h3>
+    <p class="hint">Every statutory figure this tool uses is here, and every one of them is yours. Each ships with a source note saying where this build believes it comes from, and ships <strong>unconfirmed</strong>. Unconfirmed is blocking, not advisory: until you confirm a figure, every return, worksheet and alert derived from it is stamped DRAFT. Where this build had no source, the figure ships empty and the tool says it does not know.</p>
+    <form id="params-form" autocomplete="off">
+      <div class="paramgrid" id="param-grid"></div>
+      <h4>Category criteria</h4>
+      <p class="hint">The category names are the Boards' own. The criteria ship empty on purpose: what puts a particular unit in the Red rather than the Orange category is in the categorisation directions in force and in your own consent order, and this build has no sourced copy of either. Copy them in. This tool never works out a category.</p>
+      <div id="category-grid"></div>
+      <div class="field">
+        <label for="p-note">Note printed on every worksheet about where these figures came from</label>
+        <div class="inp"><input type="text" id="p-note"></div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Save the parameters</button></div>
+    </form>
+
+    <h3>The unit</h3>
+    <p class="hint">Filling this in once fills the top of every worksheet. Each field says which item of which form it answers.</p>
+    <form id="occupier-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="o-name">Name of the owner/occupier <span class="hint">Form V A(i) · Form 4 item 1 · Form 10 item 1</span></label>
+          <div class="inp"><input type="text" id="o-name"></div>
+        </div>
+        <div class="field">
+          <label for="o-address">Address</label>
+          <div class="inp"><input type="text" id="o-address"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="o-phone">Telephone</label>
+          <div class="inp"><input type="text" id="o-phone"></div>
+        </div>
+        <div class="field">
+          <label for="o-fax">Fax <span class="hint">Form 4 item 3</span></label>
+          <div class="inp"><input type="text" id="o-fax"></div>
+        </div>
+        <div class="field">
+          <label for="o-email">E-mail</label>
+          <div class="inp"><input type="text" id="o-email"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="o-person">Authorised person <span class="hint">Form 4 item 3</span></label>
+          <div class="inp"><input type="text" id="o-person"></div>
+        </div>
+        <div class="field">
+          <label for="o-designation">Designation</label>
+          <div class="inp"><input type="text" id="o-designation"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="o-primary">Industry category, primary (STC code) <span class="hint">Form V A(ii)</span></label>
+          <div class="inp"><input type="text" id="o-primary"></div>
+        </div>
+        <div class="field">
+          <label for="o-secondary">Secondary code</label>
+          <div class="inp"><input type="text" id="o-secondary"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="o-capacity">Production capacity – Units <span class="hint">Form V A(iii)</span></label>
+          <div class="inp"><input type="text" id="o-capacity"></div>
+        </div>
+        <div class="field">
+          <label for="o-year">Year of establishment <span class="hint">Form V A(iv)</span></label>
+          <div class="inp"><input type="text" id="o-year"></div>
+        </div>
+        <div class="field">
+          <label for="o-last">Date of last environmental statement <span class="hint">Form V A(v)</span></label>
+          <div class="inp"><input type="date" id="o-last"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="o-products">Production during the year, product wise <span class="hint">Form 4 item 4</span></label>
+          <div class="inp"><input type="text" id="o-products"></div>
+        </div>
+        <div class="field">
+          <label for="o-board">State Pollution Control Board</label>
+          <div class="inp"><input type="text" id="o-board"></div>
+        </div>
+        <div class="field">
+          <label for="o-state">State</label>
+          <div class="inp"><input type="text" id="o-state"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn primary" type="submit">Save the unit's details</button></div>
+    </form>
+
+    <h3>What this tool does not do</h3>
+    <ul class="hint">
+      <li>It makes <strong>no outbound network call of any kind</strong>. Nothing is sent anywhere, there is no portal connection, and no document is ever uploaded.</li>
+      <li>It <strong>cannot confirm</strong> that a consent number, an authorisation number or a facility's authorisation is real or current.</li>
+      <li>It does <strong>not make anybody compliant</strong>, certified or eligible, and it states no fee, no penalty and no validity period.</li>
+      <li>It prints <strong>worksheets, not filings</strong>. Check each against the form your Board currently issues and transcribe the figures onto that form.</li>
+      <li>The data file is readable by <strong>whoever can read that file on this machine</strong>, and nobody else. It holds your consent numbers, your waste movements and the names of people who signed for them.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <p>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — open-source tools for micro and small businesses. Bio-medical waste under the 2016 BMW Rules is a different regime with its own forms: see the <a href="https://sreenivas-sadhu-prabhakara.github.io/bio-medical-waste-manifest-tracker/">bio-medical waste manifest tracker</a>.</p>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
